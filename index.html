@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RankBench · Search evaluation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--accent);min-width:0}
+button,select,input:not([type=range]),.link{font-size:13px;font-weight:550;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:var(--r);min-height:38px}
+select{max-width:100%}
+button,select,input[type=range],summary{cursor:pointer}
+button:hover,.link:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.on,.cta,.cta:hover{color:var(--on);background:var(--accent);border-color:var(--accent)}
+button.flat{border:0;background:none;padding:6px;color:var(--muted)}
+a{color:inherit;text-decoration:none}
+a:hover,button.flat:hover{color:var(--accent)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(29px,3vw,43px);line-height:1.1;letter-spacing:-.054em;font-weight:650}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.035em}
+h3{font-size:14px;font-weight:650}
+p{color:var(--muted);font-size:14px}small,.small{font-size:12px;color:var(--muted)}
+.mono,.eyebrow,output,td,dd{font:13px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.2px;font-weight:600;text-transform:uppercase}
+.row,nav,.bar,.heading,.brand,.actions,footer,.spread,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.bar,.heading,footer{justify-content:space-between}
+.wrap{margin:0 auto;width:min(94%,1350px)}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar{min-height:70px;padding:12px 0}
+.brand{font-weight:730;font-size:22px;letter-spacing:-1px;gap:9px}
+.brand svg{width:32px;height:32px;color:var(--accent)}
+.brand small{letter-spacing:.1px;font-size:12px;border-left:1px solid var(--line);padding-left:16px;margin-left:8px;font-weight:500}
+nav{gap:22px;color:var(--muted);font-size:13px}
+.heading{padding:32px 0 24px;gap:18px}
+.heading p{margin-top:9px;max-width:720px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--card);min-width:0;overflow:hidden}
+.padded{padding:21px}
+.panelHead{padding:17px 21px;border-bottom:1px solid var(--line);min-height:62px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.stat{padding:20px 22px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:clamp(22px,2.25vw,34px);letter-spacing:-.05em;line-height:1.4;font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.accent{color:var(--accent)}.muted{color:var(--muted)}.bad{color:var(--bad)}.good{color:var(--good)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.legend{font-size:12px;color:var(--muted);gap:14px}
+.dot{display:inline-block;width:9px;height:9px;background:currentColor;border-radius:3px;margin-right:6px}
+.chip{font:12px/1.4 ui-monospace,monospace;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.scroller{overflow:auto;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}
+td,th{padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:550;background:var(--soft);color:var(--muted);text-align:left}
+tbody tr:last-child td{border:0}tbody tr:hover{background:var(--soft)}
+label{font-size:13px;font-weight:550}
+.control{display:block}input[type=range]{width:100%;margin:10px 0 0;display:block}
+output{color:var(--accent);font-weight:bold}
+summary{font-size:13px;font-weight:600}
+details p{margin-top:10px;font-size:13px}
+footer{font-size:12px;color:var(--muted);padding:24px 0 30px}
+#notice:not(:empty){border:1px solid var(--bad);padding:12px;color:var(--bad);border-radius:var(--r);margin:12px 0;overflow-wrap:anywhere}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:26px;border-radius:var(--card);width:min(92vw,565px)}
+dialog::backdrop{background:rgba(5,13,25,.57)}
+dialog p{margin-top:14px;line-height:1.7}dialog a{text-decoration:underline}
+button svg{vertical-align:-3px;margin-right:5px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+ .wrap{width:92%}.brand small,nav .wide{display:none}
+ .heading{padding:23px 0 17px}.bar{min-height:60px}nav{gap:12px}
+ .strip{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+ .padded,.panelHead{padding:15px}.actions{gap:7px}
+ button,select,.link{padding:8px 10px}
+}
+:root{--fg:#242722;--bg:#f7f6f0;--soft:#f4f4ec;--panel:#fffefa;--line:#dddcd0;--muted:#62665c;--accent:#145f49;--good:#12684d;--bad:#b64f29;--on:white;--r:5px;--card:10px}
+h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.045em;font-size:clamp(36px,4vw,54px)}
+.columns{display:grid;grid-template-columns:275px minmax(0,1fr);gap:20px;margin-top:20px}
+#board{display:grid;grid-template-columns:repeat(3,1fr)}
+.score{padding:16px 22px;display:grid;gap:7px;min-width:0}
+.score+.score{border-left:1px solid var(--line)}
+.score strong{font-size:34px;font-weight:550;letter-spacing:-2px}
+.score .meter{height:8px;border-radius:2px;background:#e8e8df;overflow:hidden}
+.meter i{display:block;height:100%}
+#delta{background:var(--soft);padding:12px 20px;font-size:13px}
+#q{flex:1;font-size:17px;background:var(--soft);font-weight:450}
+#queries{max-height:430px;overflow:auto}
+#queries button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:13px}
+#queries button.selected{background:#e2f1e6;color:var(--good)}
+#queries button span:first-child{overflow-wrap:anywhere}
+#list details{border-top:1px solid var(--line);padding:16px 22px}
+#list details[open]{background:var(--soft)}
+#list summary{list-style:none;display:flex;gap:12px;align-items:center;font-size:16px;overflow-wrap:anywhere}
+#list summary::-webkit-details-marker{display:none}
+#list summary::after{content:"+";color:var(--muted)}
+#list details[open] summary::after{content:"−"}
+#list summary span:last-child{margin-left:auto;font-weight:500;font-size:12px;flex-shrink:0}
+#list p{margin:9px 0 12px;max-width:78ch;font-size:14px;overflow-wrap:anywhere}
+#list .chip{background:var(--panel);overflow-wrap:anywhere}
+#doc{flex:1}
+#swept{font-size:13px}
+@media(max-width:850px){.columns{grid-template-columns:minmax(0,1fr)}.columns aside{grid-template-columns:1fr 1fr}#queries{max-height:280px}}
+@media(max-width:600px){.columns aside{grid-template-columns:100%}#queries{max-height:145px}.score{padding:9px;gap:5px}.score .spread{gap:0}.score h3{font-size:12px}.score strong{font-size:24px}.score small{font-size:10px}#list details{padding:12px}#list summary{font-size:14px;gap:6px}#methods{gap:4px}#methods button{font-size:11px;padding:6px}}
+
+</style>
+</head><body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" d="M3 25l8-12 8 6L29 4M3 29h26"/><circle cx="11" cy="13" r="2.4" fill="currentColor"/><circle cx="19" cy="19" r="2.4" fill="currentColor"/></svg>RankBench <small>Search evaluation</small></div>
+<nav><a class="wide" href="https://samyak39.github.io/#projects">All projects</a><button class="flat" id="guide">Guide</button><a class="link" href="https://github.com/samyak39/rankbench">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Which search wins?</h1><p>Compare exact terms, character matches and rank fusion on the same graded queries.</p></div>
+<div class="actions"><button id="reset">Reset</button><button id="upload"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 11V2M4 6l4-4 4 4M2 10v4h12v-4"/></svg>Import JSON</button><input hidden type="file" accept=".json,application/json" id="inputFile"><button class="cta" id="save">Export report ↓</button></div></div>
+<div id="notice" role="alert"></div>
+<div class="panel intro"><div class="spread panelHead"><div class="row"><h2>Retrieval benchmark</h2><small class="chip" id="corpus"></small></div>
+ <div class="row"><label for="cut">Cutoff</label><select id="cut"><option value="1">Top 1</option><option value="3">Top 3</option><option value="5" selected>Top 5</option><option value="10">Top 10</option></select></div></div>
+ <div id="board"></div><div class="spread padded" id="delta"></div></div>
+<div class="columns">
+<aside class="stack">
+ <section class="panel padded stack"><h2>Tune the search</h2><div id="tuning" class="stack"></div>
+ <button id="sweep">Compare 11 fusion weights ↗</button><div id="swept" hidden></div></section>
+ <section class="panel"><div class="panelHead stack"><h2>Judged queries</h2><small>Change in nDCG vs. BM25</small>
+ <select id="sort" aria-label="Sort query list"><option value="original">Dataset order</option><option value="wins">Biggest gains</option><option value="loss">Biggest losses</option></select></div>
+ <div id="queries"></div></section>
+</aside>
+<div class="stack">
+ <section class="panel">
+  <div class="padded stack">
+   <div class="spread"><h2>Inspect a query</h2><button id="restore" class="flat">Return to benchmark</button></div>
+   <form class="row" id="search"><input id="q" aria-label="Custom query" type="search" maxlength="400" required><button class="cta">Search</button></form>
+   <p id="check"></p>
+   <div class="row" id="methods"></div>
+  </div>
+  <div id="list"></div>
+ </section>
+ <section class="panel padded stack"><h2>Edit judgments</h2><p>Set a grade from 0 (irrelevant) to 3 (highly relevant). Changes recalculate all methods for this session.</p>
+ <div class="row" id="grading"><select aria-label="Document to grade" id="doc"></select><select aria-label="Relevance grade" id="grade"><option>0</option><option>1</option><option>2</option><option>3</option></select><button id="update">Apply grade</button></div>
+ <div class="spread"><small id="judgement" role="status"></small><button id="download">Save dataset ↓</button></div></section>
+</div>
+</div>
+
+</main>
+<footer class="wrap"><span>RankBench · Built by <a href="https://samyak39.github.io/">Samyak Jain ↗</a></span><span>Local processing · Your files stay in this tab</span></footer>
+<dialog id="help"><div class="spread"><h2>About RankBench</h2><button id="dismiss">Close</button></div><p>Try “continous batchng” in the included dataset. The spelling is intentional. Switch between BM25 and trigrams to see why an exact-word index can miss a result. Adjust trigram share to combine their rankings.</p>
+<p>nDCG rewards highly relevant results near the top. MRR averages the reciprocal position of the first relevant result. Recall measures the share of all relevant documents found. All metrics use the selected cutoff. The interval resamples paired queries with replacement.</p>
+<p>Upload a JSON object with docs and queries. Each query maps document IDs to integer grades from 0 to 3. Missing grades count as zero. Click a result, choose Edit grade and apply a new judgment. Save the dataset to keep changes across reloads. The example corpus is deliberately small and illustrative.</p><p><button id="example">Download sample JSON ↓</button></p></dialog>
+<script type="module" src="app.mjs"></script></body></html>
